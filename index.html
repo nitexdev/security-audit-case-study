@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Security &amp; Performance Audit — Wavelength Records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0A0C0A;
+    --bg-panel: #111411;
+    --line: #22271F;
+    --green: #5FD988;
+    --green-dim: #3A8A57;
+    --amber: #E0B23C;
+    --red: #E0645A;
+    --text: #D8E0D8;
+    --text-dim: #7A8A7A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    margin: 0;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero {
+    border-bottom: 1px solid var(--line);
+    padding: 64px 0 40px;
+    background-image: linear-gradient(rgba(95,217,136,0.03) 1px, transparent 1px),
+                       linear-gradient(90deg, rgba(95,217,136,0.03) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .prompt { color: var(--green-dim); font-size: 0.85rem; margin-bottom: 12px; }
+  .prompt::before { content: "$ "; color: var(--green); }
+  h1 { font-size: 1.9rem; margin: 0 0 8px; color: #EAF2EA; letter-spacing: -0.01em; }
+  .subtitle { color: var(--text-dim); font-size: 0.95rem; max-width: 560px; }
+  .meta-row { display: flex; gap: 24px; margin-top: 28px; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-dim); }
+  .meta-row strong { color: var(--text); }
+
+  section { padding: 40px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: none; }
+  h2 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--green);
+    margin: 0 0 20px;
+  }
+  h2::before { content: "// "; color: var(--green-dim); }
+  h3 { font-size: 1.05rem; color: #EAF2EA; margin: 28px 0 10px; }
+  p { color: var(--text); font-size: 0.92rem; }
+  a { color: var(--amber); }
+
+  .grade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 24px 0; }
+  .grade-card { background: var(--bg-panel); border: 1px solid var(--line); padding: 20px; }
+  .grade-card .label { font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+  .grade-row { display: flex; align-items: center; gap: 16px; }
+  .badge {
+    width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1.3rem; border-radius: 4px; flex-shrink: 0;
+  }
+  .badge.d { background: #4A3520; color: var(--amber); border: 1px solid var(--amber); }
+  .badge.f { background: #3A1E1C; color: var(--red); border: 1px solid var(--red); }
+  .badge.c { background: #3A3520; color: var(--amber); border: 1px solid var(--amber); }
+  .badge.a { background: #1C3324; color: var(--green); border: 1px solid var(--green); }
+  .arrow { color: var(--text-dim); font-size: 1.2rem; }
+  .grade-note { font-size: 0.78rem; color: var(--text-dim); margin-top: 10px; }
+
+  table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.85rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--text-dim); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.08em; font-weight: 500; }
+  td.ok { color: var(--green); }
+  td.miss { color: var(--red); }
+  td.num { font-weight: 600; color: #EAF2EA; }
+
+  .callout {
+    background: var(--bg-panel);
+    border-left: 3px solid var(--amber);
+    padding: 16px 20px;
+    margin: 24px 0;
+    font-size: 0.88rem;
+  }
+  .callout .tag { color: var(--amber); font-weight: 600; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.08em; display: block; margin-bottom: 6px; }
+
+  pre {
+    background: var(--bg-panel);
+    border: 1px solid var(--line);
+    padding: 16px;
+    overflow-x: auto;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: #B8E8C8;
+    margin: 16px 0;
+  }
+  code { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+  .perf-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 20px 0; }
+  .perf-metric { background: var(--bg-panel); border: 1px solid var(--line); padding: 14px; text-align: center; }
+  .perf-metric .val { font-size: 1.5rem; font-weight: 700; color: var(--green); }
+  .perf-metric .lbl { font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+
+  ul.findings { list-style: none; padding: 0; margin: 16px 0; }
+  ul.findings li { padding: 10px 0 10px 24px; border-bottom: 1px solid var(--line); position: relative; font-size: 0.9rem; }
+  ul.findings li::before { content: ">"; position: absolute; left: 0; color: var(--green); }
+
+  footer { padding: 40px 0 60px; text-align: center; color: var(--text-dim); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <p class="prompt">audit --target wavelength-records --scope security,performance</p>
+    <h1>Security &amp; Performance Audit</h1>
+    <p class="subtitle">
+      A real hardening pass on <a href="https://wavelength-records.vercel.app">Wavelength Records</a>,
+      a live storefront processing customer payments through Stripe — chosen deliberately for this audit
+      because it's the one project in this portfolio where security actually has stakes.
+    </p>
+    <div class="meta-row">
+      <span><strong>Scope:</strong> HTTP security headers, Core Web Vitals</span>
+      <span><strong>Stack audited:</strong> React/Vercel + Django/Render</span>
+      <span><strong>Date:</strong> August 2026</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>Summary</h2>
+    <div class="grade-grid">
+      <div class="grade-card">
+        <div class="label">Frontend security headers</div>
+        <div class="grade-row">
+          <div class="badge d">D</div>
+          <span class="arrow">&rarr;</span>
+          <div class="badge a">A</div>
+        </div>
+      </div>
+      <div class="grade-card">
+        <div class="label">Backend security headers</div>
+        <div class="grade-row">
+          <div class="badge c">C*</div>
+          <span class="arrow">&rarr;</span>
+          <div class="badge a">A</div>
+        </div>
+        <div class="grade-note">*See finding on Render cold-start below — first scan returned a misleading F.</div>
+      </div>
+      <div class="grade-card">
+        <div class="label">Mobile performance score</div>
+        <div class="grade-row">
+          <span style="font-size:1.5rem; font-weight:700; color:#EAF2EA;">93</span>
+          <span class="arrow">&rarr;</span>
+          <span style="font-size:1.5rem; font-weight:700; color:var(--green);">93</span>
+        </div>
+        <div class="grade-note">No regression from security hardening.</div>
+      </div>
+    </div>
+    <p>
+      Six missing security headers were identified across the frontend and backend. All six were fixed —
+      four via platform-level configuration (Vercel headers), two via Django middleware — with zero measurable
+      cost to page load performance, and the live checkout flow re-tested and confirmed working after deployment.
+    </p>
+  </section>
+
+  <section>
+    <h2>Methodology</h2>
+    <p>Standard, verifiable tools — nothing proprietary, so these results are independently reproducible:</p>
+    <ul class="findings">
+      <li><a href="https://securityheaders.com">securityheaders.com</a> (Snyk) — HTTP response header analysis, run against both the frontend (Vercel) and backend (Render) origins separately, since they're independently deployed and configured</li>
+      <li><a href="https://pagespeed.web.dev">Google PageSpeed Insights</a> — Lighthouse-based performance audit, mobile profile with simulated Slow 4G throttling</li>
+      <li>Manual verification — actual checkout flow re-tested end to end post-deployment, not just header presence</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Finding 01 — Missing security headers</h2>
+    <p>Neither the frontend nor backend origin set the six headers securityheaders.com checks for. Before:</p>
+    <table>
+      <thead><tr><th>Header</th><th>Frontend</th><th>Backend</th></tr></thead>
+      <tbody>
+        <tr><td>Strict-Transport-Security</td><td class="ok">Present (Vercel default)</td><td class="miss">Missing</td></tr>
+        <tr><td>Content-Security-Policy</td><td class="miss">Missing</td><td class="miss">Missing</td></tr>
+        <tr><td>X-Frame-Options</td><td class="miss">Missing</td><td class="ok">Present (Django default)</td></tr>
+        <tr><td>X-Content-Type-Options</td><td class="miss">Missing</td><td class="ok">Present (Django default)</td></tr>
+        <tr><td>Referrer-Policy</td><td class="miss">Missing</td><td class="ok">Present (Django default)</td></tr>
+        <tr><td>Permissions-Policy</td><td class="miss">Missing</td><td class="miss">Missing</td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <span class="tag">Note</span>
+      Django's <code>SecurityMiddleware</code> ships three of these headers on by default — X-Frame-Options,
+      X-Content-Type-Options, and Referrer-Policy required no work at all. The real gap was HSTS enforcement,
+      CSP, and Permissions-Policy, none of which Django sets automatically. Knowing which protections a
+      framework already gives you for free — versus what still needs deliberate configuration — is the
+      difference between a real audit and a copy-pasted header checklist.
+    </div>
+
+    <h3>Fix — frontend (Vercel headers config)</h3>
+    <pre>{
+  "headers": [{
+    "source": "/(.*)",
+    "headers": [
+      { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "X-Frame-Options", "value": "DENY" },
+      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+      { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+      { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com; ..." }
+    ]
+  }]
+}</pre>
+
+    <h3>Fix — backend (Django settings + custom middleware)</h3>
+    <pre>if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SECURE_HSTS_SECONDS = 63072000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    # ...
+
+class SecurityHeadersMiddleware:
+    """CSP + Permissions-Policy — the two headers Django has no
+    built-in setting for."""
+    def __call__(self, request):
+        response = self.get_response(request)
+        response["Content-Security-Policy"] = "default-src 'self'; ..."
+        response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        return response</pre>
+    <p class="grade-note">
+      <code>SECURE_PROXY_SSL_HEADER</code> deserves a specific callout: Render terminates TLS at its load
+      balancer and forwards plain HTTP internally. Without telling Django to trust the
+      <code>X-Forwarded-Proto</code> header from that proxy, <code>SECURE_SSL_REDIRECT</code> creates an
+      infinite redirect loop — a mistake that's easy to make and doesn't show up until the setting that's
+      supposed to improve security takes the site down instead.
+    </p>
+  </section>
+
+  <section>
+    <h2>Finding 02 — Free-tier cold start produces a false security reading</h2>
+    <p>
+      The first backend scan returned a raw grade of <strong>F</strong> — but the response underneath it was
+      a <code>503</code> with <code>x-render-routing: hibernate-pending-wake</code>. Render's free tier spins
+      down services after inactivity; the scanner had hit Render's own "waking up" page, not the Django
+      application, so none of the app's actual headers had a chance to be evaluated.
+    </p>
+    <div class="callout">
+      <span class="tag">Why this matters</span>
+      A security scan run against a cold free-tier service will report a worse grade than the application
+      actually has — and conversely, an uptime monitor pinging on a schedule can accidentally keep a free-tier
+      service permanently warm, which changes both its real performance profile and its billing eligibility.
+      For a client evaluating "is my site secure," the honest answer requires knowing to discount a cold-start
+      response rather than take the first number at face value.
+    </div>
+    <p>Re-scanned once awake: real grade was <strong>C</strong> — missing only HSTS, CSP, and Permissions-Policy, consistent with Finding 01. After deploying the fixes, this became an <strong>A</strong>.</p>
+  </section>
+
+  <section>
+    <h2>Finding 03 — Performance headroom for the hardening</h2>
+    <p>Security headers, especially a Content-Security-Policy, are sometimes assumed to cost performance. Measured, not assumed:</p>
+    <div class="perf-grid">
+      <div class="perf-metric"><div class="val">93 → 93</div><div class="lbl">Performance score</div></div>
+      <div class="perf-metric"><div class="val">2.4s → 2.4s</div><div class="lbl">First Contentful Paint</div></div>
+      <div class="perf-metric"><div class="val">2.6s</div><div class="lbl">Largest Contentful Paint</div></div>
+      <div class="perf-metric"><div class="val">0ms</div><div class="lbl">Total Blocking Time</div></div>
+      <div class="perf-metric"><div class="val">0</div><div class="lbl">Cumulative Layout Shift</div></div>
+    </div>
+    <p>
+      Zero measurable regression. The one open item flagged by Lighthouse — render-blocking requests,
+      ~1s of estimated savings — predates this audit and is a separate font-loading optimization, unrelated
+      to the security work.
+    </p>
+  </section>
+
+  <section>
+    <h2>Recommendations for further hardening</h2>
+    <ul class="findings">
+      <li>The current CSP allows <code>'unsafe-inline'</code> for scripts and styles — functional and a major step up from no policy at all, but a nonce- or hash-based CSP would close the remaining XSS surface. Deferred here because it requires build-tooling changes (Vite doesn't emit nonces by default) — a reasonable next phase, not a same-day fix.</li>
+      <li>Consider a Report-URI or the CSP <code>report-to</code> directive to get visibility into real CSP violations in production, rather than finding out about a broken third-party integration from a support ticket.</li>
+      <li>For a client where uptime and consistent security posture matter (payment processing, as here), Render's paid tier removes the cold-start behavior in Finding 02 entirely — worth flagging as a cost/benefit conversation, not a silent gap.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Audit performed and documented as part of a freelance portfolio build.<br />
+    Live site: <a href="https://wavelength-records.vercel.app">wavelength-records.vercel.app</a>
+  </footer>
+</div>
+
+</body>
+</html>
